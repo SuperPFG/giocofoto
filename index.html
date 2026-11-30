@@ -9,10 +9,10 @@
   <title>Foto Casuale</title>
   <style>
     :root {
-      --bar-height: 64px;
+      --bar-height: 76px;
       --bg-color: #0d0d0f;
       --bar-bg: #16161a;
-      --text-color: #f4f4f6;
+      --text-color: #ffffff;
     }
 
     * {
@@ -108,36 +108,31 @@
       fill: currentColor;
     }
 
+    /* Barra inferiore dedicata con nome grande in grassetto */
     .bottom-bar {
       height: calc(var(--bar-height) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      padding-left: 16px;
-      padding-right: 16px;
+      padding-left: 14px;
+      padding-right: 14px;
       background-color: var(--bar-bg);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: center;
       flex-shrink: 0;
     }
 
     .file-title {
-      font-size: 1.05rem;
-      font-weight: 600;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(1.85rem, 8.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--text-color);
-    }
-
-    .counter-badge {
-      font-size: 0.75rem;
-      color: #a1a1aa;
-      background: rgba(255, 255, 255, 0.07);
-      padding: 4px 8px;
-      border-radius: 6px;
-      flex-shrink: 0;
     }
   </style>
 </head>
@@ -155,23 +150,19 @@
         </button>
       </div>
 
-      <div class="status-msg" id="statusMsg">Caricamento foto da GitHub...</div>
+      <div class="status-msg" id="statusMsg">Caricamento foto...</div>
       <img id="displayImage" alt="Foto casuale" />
     </div>
 
     <div class="bottom-bar">
-      <div class="file-title" id="fileNameDisplay">In attesa...</div>
-      <div class="counter-badge" id="counterDisplay">0 / 0</div>
+      <div class="file-title" id="fileNameDisplay">...</div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURA I DATI DELLA TUA REPOSITORY GITHUB PUBBLICA
-    // =========================================================================
     const GITHUB_USER = "SuperPFG";
-	const GITHUB_REPO = "giocofoto";
-	const FOLDER_PATH = "foto";
+    const GITHUB_REPO = "giocofoto";
+    const FOLDER_PATH = "foto";
 
     const btnNext = document.getElementById("btnNext");
     const btnFullscreen = document.getElementById("btnFullscreen");
@@ -179,7 +170,6 @@
     const floatingControls = document.getElementById("floatingControls");
     const displayImage = document.getElementById("displayImage");
     const fileNameDisplay = document.getElementById("fileNameDisplay");
-    const counterDisplay = document.getElementById("counterDisplay");
 
     let allPhotos = [];
     let remainingPool = [];
@@ -227,9 +217,6 @@
       displayImage.classList.add("visible");
       fileNameDisplay.textContent = stripExtension(chosen.name);
 
-      const seenCount = allPhotos.length - remainingPool.length;
-      counterDisplay.textContent = `${seenCount} / ${allPhotos.length}`;
-
       preloadNext();
     }
 
@@ -244,7 +231,6 @@
           .filter(item => item.type === "file" && /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(item.name))
           .map(item => ({
             name: item.name,
-            // Usa il percorso relativo locale su GitHub Pages per velocità massima
             url: `${FOLDER_PATH}/${encodeURIComponent(item.name)}`
           }));
 
@@ -257,7 +243,7 @@
         floatingControls.style.display = "flex";
         showRandomPhoto();
       } catch (err) {
-        statusMsg.textContent = "Errore nel caricamento da GitHub. Controlla username, repo e che sia pubblica.";
+        statusMsg.textContent = "Errore nel caricamento da GitHub.";
         fileNameDisplay.textContent = "Errore";
       }
     }
