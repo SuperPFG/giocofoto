@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Gioco Foto</title>
+  <style>
+    :root {
+      --bar-height: 76px;
+      --bg-color: #0d0d0f;
+      --bar-bg: #16161a;
+      --text-color: #ffffff;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      position: relative;
+    }
+
+    /* Barra superiore trasparente con menu sottocartelle e tasti piccoli */
+    .top-bar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    /* Menu a tendina sottocartelle */
+    .folder-dropdown {
+      position: relative;
+      max-width: 58%;
+    }
+
+    .dropdown-toggle {
+      background: rgba(24, 24, 28, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .dropdown-toggle span.label-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 220px;
+      max-width: 82vw;
+      max-height: 55dvh;
+      overflow-y: auto;
+      background: rgba(24, 24, 30, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .action-link {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .folder-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #f4f4f6;
+      transition: background 0.15s;
+    }
+
+    .folder-option:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .folder-option-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    .folder-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .folder-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .folder-count {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      flex-shrink: 0;
+    }
+
+    /* Controlli piccoli a destra */
+    .floating-controls {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: rgba(24, 24, 28, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-btn:active {
+      transform: scale(0.94);
+      background: rgba(59, 130, 246, 0.85);
+    }
+
+    .mini-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    /* Area centrale */
+    .photo-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000;
+      overflow: hidden;
+    }
+
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .photo-stage img.visible {
+      display: block;
+    }
+
+    /* Schermata iniziale con pulsante gigante quasi a tutto schermo */
+    .start-screen {
+      position: absolute;
+      inset: 0;
+      padding: calc(max(12px, env(safe-area-inset-top)) + 54px) 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-color);
+      z-index: 20;
+    }
+
+    .big-start-btn {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .big-start-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .big-start-btn:disabled {
+      background: #1f1f26;
+      box-shadow: none;
+      color: #71717a;
+      cursor: not-allowed;
+    }
+
+    .big-start-title {
+      font-size: clamp(2.4rem, 12vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .big-start-sub {
+      font-size: 1rem;
+      font-weight: 500;
+      opacity: 0.85;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .status-msg {
+      color: #a1a1aa;
+      font-size: 1rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Barra inferiore dedicata con nome grande in grassetto */
+    .bottom-bar {
+      height: calc(var(--bar-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: 14px;
+      padding-right: 14px;
+      background-color: var(--bar-bg);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-title {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(1.85rem, 8.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Barra superiore: Menu sottocartelle a sinistra + Tasti piccoli a destra -->
+    <div class="top-bar">
+      <div class="folder-dropdown" id="folderDropdown">
+        <button class="dropdown-toggle" id="dropdownToggle" type="button">
+          <span class="label-text" id="dropdownLabel">Caricamento cartelle...</span>
+          <span>▾</span>
+        </button>
+        <div class="dropdown-menu" id="dropdownMenu">
+          <div class="dropdown-actions">
+            <button type="button" class="action-link" id="btnSelectAll">Tutte</button>
+            <button type="button" class="action-link" id="btnSelectNone">Nessuna</button>
+          </div>
+          <div id="folderListContainer"></div>
+        </div>
+      </div>
+
+      <div class="floating-controls">
+        <button class="mini-btn" id="btnFullscreen" title="Schermo intero">
+          <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+        <button class="mini-btn" id="btnNext" title="Cambia foto" style="display: none;">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          <span>Cambia</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Area centrale -->
+    <div class="photo-stage">
+      <!-- Schermata iniziale con pulsante gigante -->
+      <div class="start-screen" id="startScreen">
+        <button class="big-start-btn" id="btnBigStart" disabled>
+          <span class="big-start-title">GIOCA</span>
+          <span class="big-start-sub" id="startSubText">Caricamento foto da GitHub...</span>
+        </button>
+      </div>
+
+      <div class="status-msg" id="statusMsg" style="display: none;"></div>
+      <img id="displayImage" alt="Foto casuale" />
+    </div>
+
+    <!-- Barra inferiore dedicata -->
+    <div class="bottom-bar">
+      <div class="file-title" id="fileNameDisplay">PRONTO</div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_USER = "SuperPFG";
+    const GITHUB_REPO = "giocofoto";
+    const ROOT_FOLDER = "foto";
+
+    const dropdownToggle = document.getElementById("dropdownToggle");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const dropdownLabel = document.getElementById("dropdownLabel");
+    const folderListContainer = document.getElementById("folderListContainer");
+    const btnSelectAll = document.getElementById("btnSelectAll");
+    const btnSelectNone = document.getElementById("btnSelectNone");
+
+    const startScreen = document.getElementById("startScreen");
+    const btnBigStart = document.getElementById("btnBigStart");
+    const startSubText = document.getElementById("startSubText");
+    const btnNext = document.getElementById("btnNext");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const statusMsg = document.getElementById("statusMsg");
+    const displayImage = document.getElementById("displayImage");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+
+    // Mappa: { "NomeSottocartella": [ { name, url }, ... ] }
+    let photosByFolder = {};
+    let selectedFolders = new Set();
+    let activePhotos = [];
+    let remainingPool = [];
+    let currentUrl = null;
+    let gameStarted = false;
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    function stripExtension(filename) {
+      const lastDot = filename.lastIndexOf(".");
+      return lastDot > 0 ? filename.substring(0, lastDot) : filename;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function preloadNext() {
+      if (remainingPool.length > 0) {
+        const nextImg = new Image();
+        nextImg.src = remainingPool[remainingPool.length - 1].url;
+      }
+    }
+
+    // Aggiorna la lista attiva in base alle sottocartelle selezionate nel menu
+    function rebuildActivePool(showNewImmediately = false) {
+      activePhotos = [];
+      selectedFolders.forEach(folderName => {
+        if (photosByFolder[folderName]) {
+          activePhotos.push(...photosByFolder[folderName]);
+        }
+      });
+
+      remainingPool = [];
+      updateDropdownLabel();
+
+      if (!gameStarted) {
+        if (activePhotos.length === 0) {
+          btnBigStart.disabled = true;
+          startSubText.textContent = "Seleziona almeno una cartella in alto";
+        } else {
+          btnBigStart.disabled = false;
+          startSubText.textContent = `${activePhotos.length} foto selezionate`;
+        }
+      } else if (showNewImmediately) {
+        if (activePhotos.length === 0) {
+          displayImage.classList.remove("visible");
+          statusMsg.style.display = "block";
+          statusMsg.textContent = "Nessuna cartella selezionata. Apri il menu in alto.";
+          fileNameDisplay.textContent = "---";
+        } else {
+          statusMsg.style.display = "none";
+          showRandomPhoto();
+        }
+      }
+    }
+
+    function updateDropdownLabel() {
+      const totalFolders = Object.keys(photosByFolder).length;
+      const count = selectedFolders.size;
+
+      if (totalFolders === 0) {
+        dropdownLabel.textContent = "Nessuna cartella";
+      } else if (count === 0) {
+        dropdownLabel.textContent = "0 cartelle";
+      } else if (count === totalFolders) {
+        dropdownLabel.textContent = `Tutte (${count})`;
+      } else if (count === 1) {
+        dropdownLabel.textContent = Array.from(selectedFolders)[0];
+      } else {
+        dropdownLabel.textContent = `${count} cartelle`;
+      }
+    }
+
+    function renderFolderMenu() {
+      folderListContainer.innerHTML = "";
+      const folderNames = Object.keys(photosByFolder).sort((a, b) => a.localeCompare(b));
+
+      folderNames.forEach(folderName => {
+        const label = document.createElement("label");
+        label.className = "folder-option";
+
+        const left = document.createElement("div");
+        left.className = "folder-option-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedFolders.has(folderName);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedFolders.add(folderName);
+          } else {
+            selectedFolders.delete(folderName);
+          }
+          rebuildActivePool(true);
+        });
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "folder-name";
+        nameSpan.textContent = folderName;
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "folder-count";
+        countSpan.textContent = photosByFolder[folderName].length;
+
+        left.appendChild(checkbox);
+        left.appendChild(nameSpan);
+        label.appendChild(left);
+        label.appendChild(countSpan);
+        folderListContainer.appendChild(label);
+      });
+    }
+
+    function showRandomPhoto() {
+      if (activePhotos.length === 0) return;
+
+      if (remainingPool.length === 0) {
+        remainingPool = shuffleArray(activePhotos);
+        if (activePhotos.length > 1 && remainingPool[remainingPool.length - 1].url === currentUrl) {
+          const first = remainingPool.shift();
+          remainingPool.push(first);
+        }
+      }
+
+      const chosen = remainingPool.pop();
+      currentUrl = chosen.url;
+
+      displayImage.src = chosen.url;
+      displayImage.classList.add("visible");
+      fileNameDisplay.textContent = stripExtension(chosen.name);
+
+      preloadNext();
+    }
+
+    // Carica ricorsivamente tutte le sottocartelle e foto dentro "foto/" da GitHub
+    async function loadRepoTree() {
+      try {
+        // Recupera info repo per conoscere il branch predefinito (es. main o master)
+        const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}`);
+        if (!repoRes.ok) throw new Error("Repo non trovata");
+        const repoData = await repoRes.json();
+        const branch = repoData.default_branch || "main";
+
+        // Legge l'intero albero dei file in un'unica chiamata
+        const treeRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/git/trees/${branch}?recursive=1`);
+        if (!treeRes.ok) throw new Error("Errore lettura albero file");
+        const treeData = await treeRes.json();
+
+        photosByFolder = {};
+        const prefix = `${ROOT_FOLDER}/`;
+
+        (treeData.tree || []).forEach(item => {
+          if (item.type !== "blob") return;
+          if (!item.path.startsWith(prefix)) return;
+          if (!/\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(item.path)) return;
+
+          // Percorso relativo dopo "foto/"
+          const relativePath = item.path.substring(prefix.length);
+          const parts = relativePath.split("/");
+          const fileName = parts[parts.length - 1];
+          // Se è in una sottocartella usa il nome della sottocartella, altrimenti "Generale"
+          const folderLabel = parts.length > 1 ? parts.slice(0, -1).join("/") : "Generale";
+
+          // Codifica ogni segmento del percorso per l'URL relativo su GitHub Pages
+          const encodedUrl = item.path.split("/").map(encodeURIComponent).join("/");
+
+          if (!photosByFolder[folderLabel]) {
+            photosByFolder[folderLabel] = [];
+          }
+          photosByFolder[folderLabel].push({
+            name: fileName,
+            url: encodedUrl
+          });
+        });
+
+        const allFolderKeys = Object.keys(photosByFolder);
+        if (allFolderKeys.length === 0) {
+          dropdownLabel.textContent = "Nessuna foto";
+          startSubText.textContent = "Nessuna immagine trovata nella cartella foto/";
+          return;
+        }
+
+        // Di default seleziona tutte le sottocartelle trovate
+        selectedFolders = new Set(allFolderKeys);
+        renderFolderMenu();
+        rebuildActivePool(false);
+
+      } catch (err) {
+        dropdownLabel.textContent = "Errore";
+        startSubText.textContent = "Errore nel caricamento da GitHub.";
+      }
+    }
+
+    // Gestione apertura/chiusura menu a tendina
+    dropdownToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle("open");
+    });
+
+    dropdownMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      dropdownMenu.classList.remove("open");
+    });
+
+    btnSelectAll.addEventListener("click", () => {
+      selectedFolders = new Set(Object.keys(photosByFolder));
+      renderFolderMenu();
+      rebuildActivePool(true);
+    });
+
+    btnSelectNone.addEventListener("click", () => {
+      selectedFolders.clear();
+      renderFolderMenu();
+      rebuildActivePool(true);
+    });
+
+    // Avvio gioco dal pulsante centrale gigante
+    btnBigStart.addEventListener("click", () => {
+      if (activePhotos.length === 0) return;
+      gameStarted = true;
+      dropdownMenu.classList.remove("open");
+      startScreen.style.display = "none";
+      btnNext.style.display = "flex";
+      showRandomPhoto();
+    });
+
+    // Tasto piccolo Cambia
+    btnNext.addEventListener("click", () => {
+      dropdownMenu.classList.remove("open");
+      showRandomPhoto();
+    });
+
+    // Tasto Schermo Intero
+    btnFullscreen.addEventListener("click", async () => {
+      const docEl = document.documentElement;
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            await docEl.webkitRequestFullscreen();
+          } else if (isIOS) {
+            alert("Su iOS: tocca Condividi in basso e scegli 'Aggiungi alla schermata Home' per aprirlo a tutto schermo.");
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        if (isIOS) {
+          alert("Su iOS usa Condividi -> 'Aggiungi alla schermata Home' per lo schermo intero.");
+        }
+      }
+    });
+
+    loadRepoTree();
+  </script>
+</body>
+</html>
