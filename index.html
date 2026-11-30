@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Foto Casuale</title>
+  <style>
+    :root {
+      --bar-height: 76px;
+      --bg-color: #0d0d0f;
+      --bar-bg: #16161a;
+      --text-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+    }
+
+    .photo-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000;
+      overflow: hidden;
+    }
+
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .photo-stage img.visible {
+      display: block;
+    }
+
+    .status-msg {
+      color: #a1a1aa;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .floating-controls {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .mini-btn {
+      background: rgba(24, 24, 28, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .mini-btn:active {
+      transform: scale(0.94);
+      background: rgba(59, 130, 246, 0.85);
+    }
+
+    .mini-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    /* Barra inferiore dedicata con nome grande in grassetto */
+    .bottom-bar {
+      height: calc(var(--bar-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: 14px;
+      padding-right: 14px;
+      background-color: var(--bar-bg);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-title {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(1.85rem, 8.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="photo-stage">
+      <div class="floating-controls" id="floatingControls" style="display: none;">
+        <button class="mini-btn" id="btnFullscreen" title="Schermo intero">
+          <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+        <button class="mini-btn" id="btnNext" title="Cambia foto">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          <span>Cambia</span>
+        </button>
+      </div>
+
+      <div class="status-msg" id="statusMsg">Caricamento foto...</div>
+      <img id="displayImage" alt="Foto casuale" />
+    </div>
+
+    <div class="bottom-bar">
+      <div class="file-title" id="fileNameDisplay">...</div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_USER = "SuperPFG";
+    const GITHUB_REPO = "giocofoto";
+    const FOLDER_PATH = "foto";
+
+    const btnNext = document.getElementById("btnNext");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const statusMsg = document.getElementById("statusMsg");
+    const floatingControls = document.getElementById("floatingControls");
+    const displayImage = document.getElementById("displayImage");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+
+    let allPhotos = [];
+    let remainingPool = [];
+    let currentUrl = null;
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    function stripExtension(filename) {
+      const lastDot = filename.lastIndexOf(".");
+      return lastDot > 0 ? filename.substring(0, lastDot) : filename;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function preloadNext() {
+      if (remainingPool.length > 0) {
+        const nextImg = new Image();
+        nextImg.src = remainingPool[remainingPool.length - 1].url;
+      }
+    }
+
+    function showRandomPhoto() {
+      if (allPhotos.length === 0) return;
+
+      if (remainingPool.length === 0) {
+        remainingPool = shuffleArray(allPhotos);
+        if (allPhotos.length > 1 && remainingPool[remainingPool.length - 1].url === currentUrl) {
+          const first = remainingPool.shift();
+          remainingPool.push(first);
+        }
+      }
+
+      const chosen = remainingPool.pop();
+      currentUrl = chosen.url;
+
+      displayImage.src = chosen.url;
+      displayImage.classList.add("visible");
+      fileNameDisplay.textContent = stripExtension(chosen.name);
+
+      preloadNext();
+    }
+
+    async function loadFromGitHub() {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${FOLDER_PATH}`;
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error("Errore GitHub API: " + response.status);
+
+        const files = await response.json();
+        allPhotos = files
+          .filter(item => item.type === "file" && /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(item.name))
+          .map(item => ({
+            name: item.name,
+            url: `${FOLDER_PATH}/${encodeURIComponent(item.name)}`
+          }));
+
+        if (allPhotos.length === 0) {
+          statusMsg.textContent = "Nessuna immagine trovata nella cartella.";
+          return;
+        }
+
+        statusMsg.style.display = "none";
+        floatingControls.style.display = "flex";
+        showRandomPhoto();
+      } catch (err) {
+        statusMsg.textContent = "Errore nel caricamento da GitHub.";
+        fileNameDisplay.textContent = "Errore";
+      }
+    }
+
+    btnNext.addEventListener("click", showRandomPhoto);
+
+    btnFullscreen.addEventListener("click", async () => {
+      const docEl = document.documentElement;
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            await docEl.webkitRequestFullscreen();
+          } else if (isIOS) {
+            alert("Su iOS: tocca Condividi in basso e scegli 'Aggiungi alla schermata Home' per aprirlo a tutto schermo.");
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        if (isIOS) {
+          alert("Su iOS usa Condividi -> 'Aggiungi alla schermata Home' per lo schermo intero.");
+        }
+      }
+    });
+
+    loadFromGitHub();
+  </script>
+</body>
+</html>
