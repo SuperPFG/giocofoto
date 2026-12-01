@@ -14,7 +14,6 @@
       --bar-bg: #16161a;
       --text-color: #ffffff;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
     }
 
     * {
@@ -44,7 +43,7 @@
       position: relative;
     }
 
-    /* Barra superiore trasparente con menu sottocartelle e tasti piccoli */
+    /* Barra superiore trasparente */
     .top-bar {
       position: absolute;
       top: max(12px, env(safe-area-inset-top));
@@ -65,7 +64,7 @@
     /* Menu a tendina sottocartelle */
     .folder-dropdown {
       position: relative;
-      max-width: 58%;
+      max-width: 50%;
     }
 
     .dropdown-toggle {
@@ -75,8 +74,8 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 8px 13px;
+      font-size: 0.84rem;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -185,7 +184,7 @@
     /* Controlli piccoli a destra */
     .floating-controls {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -196,12 +195,12 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
+      padding: 8px 11px;
+      font-size: 0.84rem;
       font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
@@ -217,7 +216,7 @@
       fill: currentColor;
     }
 
-    /* Area centrale */
+    /* Area centrale: occupa tutto lo schermo se .bottom-bar è nascosta */
     .photo-stage {
       position: relative;
       flex: 1;
@@ -241,7 +240,7 @@
       display: block;
     }
 
-    /* Schermata iniziale con pulsante gigante quasi a tutto schermo */
+    /* Schermata iniziale con pulsante gigante */
     .start-screen {
       position: absolute;
       inset: 0;
@@ -303,7 +302,7 @@
       padding: 20px;
     }
 
-    /* Barra inferiore dedicata con nome grande in grassetto */
+    /* Barra inferiore dedicata (attiva di default, nascosta con classe .hidden) */
     .bottom-bar {
       height: calc(var(--bar-height) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
@@ -315,6 +314,10 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .bottom-bar.hidden {
+      display: none;
     }
 
     .file-title {
@@ -334,11 +337,11 @@
 <body>
 
   <div class="app-container">
-    <!-- Barra superiore: Menu sottocartelle a sinistra + Tasti piccoli a destra -->
+    <!-- Barra superiore -->
     <div class="top-bar">
       <div class="folder-dropdown" id="folderDropdown">
         <button class="dropdown-toggle" id="dropdownToggle" type="button">
-          <span class="label-text" id="dropdownLabel">Caricamento cartelle...</span>
+          <span class="label-text" id="dropdownLabel">Caricamento...</span>
           <span>▾</span>
         </button>
         <div class="dropdown-menu" id="dropdownMenu">
@@ -351,9 +354,18 @@
       </div>
 
       <div class="floating-controls">
+        <!-- Tasto per mostrare/nascondere la barra inferiore -->
+        <button class="mini-btn" id="btnToggleBar" title="Nascondi/Mostra barra nome">
+          <svg id="iconEyeOpen" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          <svg id="iconEyeClosed" viewBox="0 0 24 24" style="display: none;"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 001 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
+        </button>
+
+        <!-- Tasto schermo intero -->
         <button class="mini-btn" id="btnFullscreen" title="Schermo intero">
           <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
         </button>
+
+        <!-- Tasto cambia foto -->
         <button class="mini-btn" id="btnNext" title="Cambia foto" style="display: none;">
           <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
           <span>Cambia</span>
@@ -363,7 +375,6 @@
 
     <!-- Area centrale -->
     <div class="photo-stage">
-      <!-- Schermata iniziale con pulsante gigante -->
       <div class="start-screen" id="startScreen">
         <button class="big-start-btn" id="btnBigStart" disabled>
           <span class="big-start-title">GIOCA</span>
@@ -375,8 +386,8 @@
       <img id="displayImage" alt="Foto casuale" />
     </div>
 
-    <!-- Barra inferiore dedicata -->
-    <div class="bottom-bar">
+    <!-- Barra inferiore dedicata (attiva di default) -->
+    <div class="bottom-bar" id="bottomBar">
       <div class="file-title" id="fileNameDisplay">PRONTO</div>
     </div>
   </div>
@@ -398,17 +409,21 @@
     const startSubText = document.getElementById("startSubText");
     const btnNext = document.getElementById("btnNext");
     const btnFullscreen = document.getElementById("btnFullscreen");
+    const btnToggleBar = document.getElementById("btnToggleBar");
+    const iconEyeOpen = document.getElementById("iconEyeOpen");
+    const iconEyeClosed = document.getElementById("iconEyeClosed");
+    const bottomBar = document.getElementById("bottomBar");
     const statusMsg = document.getElementById("statusMsg");
     const displayImage = document.getElementById("displayImage");
     const fileNameDisplay = document.getElementById("fileNameDisplay");
 
-    // Mappa: { "NomeSottocartella": [ { name, url }, ... ] }
     let photosByFolder = {};
     let selectedFolders = new Set();
     let activePhotos = [];
     let remainingPool = [];
     let currentUrl = null;
     let gameStarted = false;
+    let isBarVisible = true;
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -434,7 +449,6 @@
       }
     }
 
-    // Aggiorna la lista attiva in base alle sottocartelle selezionate nel menu
     function rebuildActivePool(showNewImmediately = false) {
       activePhotos = [];
       selectedFolders.forEach(folderName => {
@@ -544,16 +558,13 @@
       preloadNext();
     }
 
-    // Carica ricorsivamente tutte le sottocartelle e foto dentro "foto/" da GitHub
     async function loadRepoTree() {
       try {
-        // Recupera info repo per conoscere il branch predefinito (es. main o master)
         const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}`);
         if (!repoRes.ok) throw new Error("Repo non trovata");
         const repoData = await repoRes.json();
         const branch = repoData.default_branch || "main";
 
-        // Legge l'intero albero dei file in un'unica chiamata
         const treeRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/git/trees/${branch}?recursive=1`);
         if (!treeRes.ok) throw new Error("Errore lettura albero file");
         const treeData = await treeRes.json();
@@ -566,14 +577,10 @@
           if (!item.path.startsWith(prefix)) return;
           if (!/\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(item.path)) return;
 
-          // Percorso relativo dopo "foto/"
           const relativePath = item.path.substring(prefix.length);
           const parts = relativePath.split("/");
           const fileName = parts[parts.length - 1];
-          // Se è in una sottocartella usa il nome della sottocartella, altrimenti "Generale"
           const folderLabel = parts.length > 1 ? parts.slice(0, -1).join("/") : "Generale";
-
-          // Codifica ogni segmento del percorso per l'URL relativo su GitHub Pages
           const encodedUrl = item.path.split("/").map(encodeURIComponent).join("/");
 
           if (!photosByFolder[folderLabel]) {
@@ -592,7 +599,6 @@
           return;
         }
 
-        // Di default seleziona tutte le sottocartelle trovate
         selectedFolders = new Set(allFolderKeys);
         renderFolderMenu();
         rebuildActivePool(false);
@@ -603,7 +609,20 @@
       }
     }
 
-    // Gestione apertura/chiusura menu a tendina
+    // Mostra / Nascondi barra inferiore (quando nascosta la foto prende il 100% dello schermo)
+    btnToggleBar.addEventListener("click", () => {
+      isBarVisible = !isBarVisible;
+      if (isBarVisible) {
+        bottomBar.classList.remove("hidden");
+        iconEyeOpen.style.display = "block";
+        iconEyeClosed.style.display = "none";
+      } else {
+        bottomBar.classList.add("hidden");
+        iconEyeOpen.style.display = "none";
+        iconEyeClosed.style.display = "block";
+      }
+    });
+
     dropdownToggle.addEventListener("click", (e) => {
       e.stopPropagation();
       dropdownMenu.classList.toggle("open");
@@ -629,7 +648,6 @@
       rebuildActivePool(true);
     });
 
-    // Avvio gioco dal pulsante centrale gigante
     btnBigStart.addEventListener("click", () => {
       if (activePhotos.length === 0) return;
       gameStarted = true;
@@ -639,13 +657,11 @@
       showRandomPhoto();
     });
 
-    // Tasto piccolo Cambia
     btnNext.addEventListener("click", () => {
       dropdownMenu.classList.remove("open");
       showRandomPhoto();
     });
 
-    // Tasto Schermo Intero
     btnFullscreen.addEventListener("click", async () => {
       const docEl = document.documentElement;
       try {
